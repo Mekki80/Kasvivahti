@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {helsinki,interval,next,due} from '../src/schedule.js';
+const p={name:'Peikonlehti',last:'2026-12-08',interval:7,light:'lamp',radiator:'no',pot:'normal'};
+test('Kastelusta seitsemän päivää',()=>assert.equal(next(p,12),'2026-12-15'));
+test('Talvi pidentää väliä',()=>assert.equal(interval({...p,light:'normal'},12),11));
+test('Kesä palauttaa perusvälin',()=>assert.equal(interval({...p,light:'normal'},7),7));
+test('Suomen aika talvella ja kesällä',()=>{assert.equal(helsinki(new Date('2026-12-15T07:00Z')).hour,9);assert.equal(helsinki(new Date('2026-07-15T06:00Z')).hour,9);});
+test('Vasta eräpäivänä muistutus',()=>{assert.equal(due([p],new Date('2026-12-14T07:00Z')).length,0);assert.equal(due([p],new Date('2026-12-15T07:00Z')).length,1);});
+test('Puuttuva kastelu kirjattava',()=>assert.equal(due([{...p,last:''}]).length,1));

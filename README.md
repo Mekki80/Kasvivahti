@@ -1,4 +1,4 @@
-# Kasvivahti 0.4
+# Kasvivahti 0.5
 
 Asennettava suomenkielinen PWA. Käyttää selaimen paikallista tallennustilaa. Ei palvelimelle tallennettavaa hoitohistoriaa, analytiikkaa tai tunnuksia. Vie varmuuskopio säännöllisesti. Sovellus toimii ensimmäisen verkkolatauksen jälkeen myös ilman verkkoa, mikäli selaimen välimuisti on käytettävissä.
 
@@ -9,3 +9,8 @@ Lataa tämän hakemiston tiedostot repositorion juureen. Settings → Pages → 
 ## Muistutukset
 
 Kastelun arvioitu eräpäivä lasketaan viimeisimmästä todellisesta kastelupäivästä. Kalenterivienti on käytettävissä. Automaattisia push-ilmoituksia tai pilvisynkronointia ei vielä ole. Tarkista mullan kosteus ennen kastelua.
+
+
+## Taustailmoitukset
+
+Katso [ilmoituspalvelun käyttöönotto](push-server/README.md). Ominaisuus tarvitsee erikseen julkaistun Worker-palvelun.
