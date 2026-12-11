@@ -1,5 +1,6 @@
 import {DurableObject} from 'cloudflare:workers';
 import webpush from 'web-push';
+import {identify} from './identify.js';
 import {helsinki,due} from './schedule.js';
 import './care-rules.js';
 const C=globalThis.KVCare;
@@ -21,6 +22,7 @@ export default {async fetch(req,env){
  if(req.headers.get('Origin')&&req.headers.get('Origin')!==ORIGIN)return json({error:'Origin not allowed'},403);
  if(!env.SETUP_KEY||env.SETUP_KEY.length<24)return json({error:'SETUP_KEY missing'},503);
  if(req.headers.get('Authorization')!=='Bearer '+env.SETUP_KEY)return json({error:'Unauthorized'},401);
+ if(new URL(req.url).pathname==='/identify')return identify(req,env,json);
  if(req.method==='POST'&&Number(req.headers.get('Content-Length')||0)>100000)return json({error:'Too large'},413);
  try{return await env.REMINDERS.get(env.REMINDERS.idFromName('owner')).fetch(req);}catch{return json({error:'Service error'},500);}
 }};

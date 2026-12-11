@@ -1,4 +1,4 @@
-# Kasvivahti 0.9
+# Kasvivahti 1.0
 
 Asennettava suomenkielinen PWA. Käyttää selaimen paikallista tallennustilaa. Ei palvelimelle tallennettavaa hoitohistoriaa, analytiikkaa tai tunnuksia. Vie varmuuskopio säännöllisesti. Sovellus toimii ensimmäisen verkkolatauksen jälkeen myös ilman verkkoa, mikäli selaimen välimuisti on käytettävissä.
 
@@ -29,3 +29,8 @@ Valitse suomalainen paikkakunta. Open-Meteo tarjoaa ulkosään, päivän pituude
 ## Oppiva kasteluarvio (0.9)
 
 Kasvi oppii saman vuodenajan vähintään kolmesta päättyneestä kastelujaksosta, joissa on kirjattu riittävän kuiva multa. Myöhäinen kastelu tai kuiva havainto ei yksin pidennä väliä. Pidentämiseen vaaditaan myöhäinen kostea/märkä havainto. Viimeiset enintään kahdeksan jaksoa kahden vuoden sisältä, mediaani ja perusarvion tasapainotus; vaihteluväli enintään noin −33/+25 %. Oppiminen nollautuu, kun olennaiset kasvupaikka-asetukset tai käsin muokattu kastelupäivä muuttuvat, tai todellinen mullan-/ruukunvaihto kirjataan. Nollaus ja käytöstäpoisto kasvikohtaisesti. Viimeisin todellinen kastelu on edelleen laskennan alku. Raakahistoria jää paikalliseksi, palvelimelle synkronoidaan vain opitut kausikohtaiset välit. Uusi Worker tarvitaan opittujen taustamuistutusten käyttöön.
+
+
+## Tunnistus (1.0)
+
+Tunnistus-välilehti: kamerakuva tai kuvatiedosto, paikallinen JPEG-muunnos (1280 px pisin sivu), tunnistus Pl@ntNetin kautta, enintään viisi ehdotusta ja siirtyminen kasvikirjastoon. Käyttöönotto: luo maksuton avain https://my.plantnet.org/ ja lisää Cloudflare Workerille Secret `PLANTNET_API_KEY`. Älä julkaise avainta. Worker 1.0 on julkaistava; sama SETUP_KEY suojaa tunnistusreittiä. Kuva lähetetään vain käyttäjän painaessa Tunnista kasvi, eikä Kasvivahti tallenna sitä pysyvästi. Oirekartoitus on paikallinen sääntöpohjainen, ei kuvatunnistukseen perustuva tautidiagnoosi.
