@@ -27,6 +27,13 @@ function connection(){
  if(u.protocol!=='https:'||!u.hostname.endsWith('.workers.dev')||u.username||u.password||u.port||u.pathname!=='/'||u.search||u.hash)throw Error('Palvelimen osoite ei kelpaa.');
  return {url:u.origin,key:cfg.key};
 }
+function displayName(item){
+ const normalized=s=>String(s||'').trim().toLowerCase();
+ const scientific=normalized(item.name);
+ const row=window.KV_LIBRARY?.rows?.find(r=>normalized(r.species)===scientific);
+ const common=(Array.isArray(item.common)?item.common:[]).find(s=>typeof s==='string'&&s.trim());
+ return row?.name||common||item.name;
+}
 q('idRun').onclick=async()=>{
  if(!photo||running)return;const id=seq;running=true;q('idRun').disabled=true;status('Lähetetään kuva tunnistuspalveluun…');
  const abort=new AbortController(),timer=setTimeout(()=>abort.abort(),35000);
@@ -40,14 +47,14 @@ q('idRun').onclick=async()=>{
  status('Mahdolliset lajit. Vertaa ehdotuksia kasviin ennen valintaa.');
  for(const item of rows){
  const card=document.createElement('div');card.className='id-result';
- const title=document.createElement('strong');title.textContent=item.name;
+ const title=document.createElement('strong');title.textContent=displayName(item);
  const score=document.createElement('p');score.textContent='Mallin osumapisteet: '+Math.round(item.score*100)+' % (ei varmuustakuu).';
- const common=document.createElement('small');common.textContent=(item.common||[]).join(', ');
+ const common=document.createElement('small');common.textContent=item.name;common.style.display='block';common.style.marginTop='4px';
  const b=document.createElement('button');b.type='button';b.textContent='Etsi kasvikirjastosta';
  b.onclick=()=>{document.querySelector('[data-tab="library"]').click();q('libraryGroup').value='';q('librarySearch').value=item.name;q('librarySearch').dispatchEvent(new Event('input'));};
  const custom=document.createElement('button');custom.type='button';custom.textContent='Lisää omana kasvina';
- custom.onclick=()=>{editor();const f=q('editform');f.elements.name.value=String(item.name).slice(0,80);f.elements.species.value=String(item.name).slice(0,100);};
- const a=document.createElement('div');a.className='actions';a.append(b,custom);card.append(title,score,common,a);q('idResults').append(card);
+ custom.onclick=()=>{editor();const f=q('editform');f.elements.name.value=String(displayName(item)).slice(0,80);f.elements.species.value=String(item.name).slice(0,100);};
+ const a=document.createElement('div');a.className='actions';a.append(b,custom);card.append(title,common,score,a);q('idResults').append(card);
  }
  }catch(e){if(id===seq)status(e.name==='AbortError'?'Tunnistus aikakatkaistiin. Kokeile uudelleen.':e.message||'Tunnistus epäonnistui.');}
  finally{clearTimeout(timer);running=false;q('idRun').disabled=!photo;}
