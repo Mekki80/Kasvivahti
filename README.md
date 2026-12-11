@@ -1,4 +1,4 @@
-# Kasvivahti 0.7
+# Kasvivahti 0.8
 
 Asennettava suomenkielinen PWA. Käyttää selaimen paikallista tallennustilaa. Ei palvelimelle tallennettavaa hoitohistoriaa, analytiikkaa tai tunnuksia. Vie varmuuskopio säännöllisesti. Sovellus toimii ensimmäisen verkkolatauksen jälkeen myös ilman verkkoa, mikäli selaimen välimuisti on käytettävissä.
 
@@ -8,7 +8,7 @@ Lataa tämän hakemiston tiedostot repositorion juureen. Settings → Pages → 
 
 ## Muistutukset
 
-Kastelun arvioitu eräpäivä lasketaan viimeisimmästä todellisesta kastelupäivästä. Kalenterivienti on käytettävissä. Automaattisia push-ilmoituksia tai pilvisynkronointia ei vielä ole. Tarkista mullan kosteus ennen kastelua.
+Kastelun arvioitu eräpäivä lasketaan viimeisimmästä todellisesta kastelupäivästä. Kalenterivienti on käytettävissä. Automaattiset push-ilmoitukset ovat käytettävissä yhdistetyn Worker-palvelun kautta; koko hoitohistorian pilvisynkronointia ei vielä ole. Tarkista mullan kosteus ennen kastelua.
 
 
 ## Taustailmoitukset
@@ -19,3 +19,8 @@ Katso [ilmoituspalvelun käyttöönotto](push-server/README.md). Ominaisuus tarv
 ## Muu hoito (0.7)
 
 Hoito-välilehti: lannoitus, ruukun ja mullan tarkistus, lehtien puhdistus sekä tuholaistarkistus. Ensimmäinen kirjattu hoito käynnistää muistutuksen; väli ja käytössäolo muokattavissa. Lannoitus oletuksena maalis–syyskuu, mullan tarkistus maalis–toukokuu. Kastelun laskuri pysyy erillään. Hoitomuistutusten päivät ja välit synkronoidaan samaan ilmoituspalveluun. Cloudflare Worker on päivitettävä samaan versioon automaattisista ilmoituksista varten.
+
+
+## Olosuhteet (0.8)
+
+Valitse suomalainen paikkakunta. Open-Meteo tarjoaa ulkosään, päivän pituuden, auringonpaistetunnit, nousu- ja laskuajat sekä viiden päivän ennusteen. Paikkahaku perustuu GeoNamesiin. Huonelämpö, kosteus, ikkunan suunta ja kasvivalotunnit kirjataan itse ja säilytetään paikallisesti. Näistä muodostetaan neuvoja. Sää ei muuta kastelulaskuria; olemassa oleva ilmoituspalvelu toimii ennallaan. Sääennuste edellyttää verkkoyhteyttä, viimeisin saman päivän ennuste voidaan näyttää välimuistista. Päivän pituus voidaan arvioida myös offline-tilassa.
