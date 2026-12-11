@@ -1,6 +1,6 @@
-# Kasvivahti 1.0
+# Kasvivahti 1.1
 
-Asennettava suomenkielinen PWA. Käyttää selaimen paikallista tallennustilaa. Ei palvelimelle tallennettavaa hoitohistoriaa, analytiikkaa tai tunnuksia. Vie varmuuskopio säännöllisesti. Sovellus toimii ensimmäisen verkkolatauksen jälkeen myös ilman verkkoa, mikäli selaimen välimuisti on käytettävissä.
+Asennettava suomenkielinen PWA. Käyttää selaimen paikallista tallennustilaa. Hoitohistoria tallennetaan pilveen vain käyttäjän erikseen ottamalla varmuuskopioinnilla. Ei analytiikkaa. Vie varmuuskopio säännöllisesti. Sovellus toimii ensimmäisen verkkolatauksen jälkeen myös ilman verkkoa, mikäli selaimen välimuisti on käytettävissä.
 
 ## GitHub Pages
 
@@ -34,3 +34,8 @@ Kasvi oppii saman vuodenajan vähintään kolmesta päättyneestä kastelujaksos
 ## Tunnistus (1.0)
 
 Tunnistus-välilehti: kamerakuva tai kuvatiedosto, paikallinen JPEG-muunnos (1280 px pisin sivu), tunnistus Pl@ntNetin kautta, enintään viisi ehdotusta ja siirtyminen kasvikirjastoon. Käyttöönotto: luo maksuton avain https://my.plantnet.org/ ja lisää Cloudflare Workerille Secret `PLANTNET_API_KEY`. Älä julkaise avainta. Worker 1.0 on julkaistava; sama SETUP_KEY suojaa tunnistusreittiä. Kuva lähetetään vain käyttäjän painaessa Tunnista kasvi, eikä Kasvivahti tallenna sitä pysyvästi. Oirekartoitus on paikallinen sääntöpohjainen, ei kuvatunnistukseen perustuva tautidiagnoosi.
+
+
+## Pilvivarmuuskopio (1.1)
+
+Asetukset → Pilvivarmuuskopio. Sama Worker ja henkilökohtainen avain. Uusin ja edellinen kopio säilytetään palvelimen SQLite Durable Objectissa. Varmuuskopiointi on opt-in, palautus vahvistettava, automaattinen tallennus pysähtyy version ristiriitaan. Uudessa laitteessa anna palvelinyhteys ja palauta uusin ennen automatiikkaa. Pilvikopio ei sisällä palveluavaimia, ilmoitustilausta eikä kuvia. Ei päästä päähän -salausta tai automaattista monen laitteen yhdistämistä. Kokoraja 1,5 MB per pyyntö. Paikallinen JSON-vienti säilyy.
