@@ -1,4 +1,4 @@
-# Kasvivahti 1.1
+# Kasvivahti 1.2
 
 Asennettava suomenkielinen PWA. Käyttää selaimen paikallista tallennustilaa. Hoitohistoria tallennetaan pilveen vain käyttäjän erikseen ottamalla varmuuskopioinnilla. Ei analytiikkaa. Vie varmuuskopio säännöllisesti. Sovellus toimii ensimmäisen verkkolatauksen jälkeen myös ilman verkkoa, mikäli selaimen välimuisti on käytettävissä.
 
@@ -39,3 +39,8 @@ Tunnistus-välilehti: kamerakuva tai kuvatiedosto, paikallinen JPEG-muunnos (128
 ## Pilvivarmuuskopio (1.1)
 
 Asetukset → Pilvivarmuuskopio. Sama Worker ja henkilökohtainen avain. Uusin ja edellinen kopio säilytetään palvelimen SQLite Durable Objectissa. Varmuuskopiointi on opt-in, palautus vahvistettava, automaattinen tallennus pysähtyy version ristiriitaan. Uudessa laitteessa anna palvelinyhteys ja palauta uusin ennen automatiikkaa. Pilvikopio ei sisällä palveluavaimia, ilmoitustilausta eikä kuvia. Ei päästä päähän -salausta tai automaattista monen laitteen yhdistämistä. Kokoraja 1,5 MB per pyyntö. Paikallinen JSON-vienti säilyy.
+
+
+## Puutarha ja parveke (1.2)
+
+Puutarha-välilehdessä 30 alustavaa hyöty- ja koristekasviprofiilia. Valitse ulkoruukku, kasvimaa tai kasvihuone, aktivoi kasvukausi erikseen ja kirjaa kylvö, koulinta, istutus, sadonkorjuu ja talvetus. Kastelun alku pysyy viimeisessä todellisessa kastelussa; kuumuus tai ulkoruukun tuuli lyhentää kosteustarkistusväliä, mutta sade ei pidennä sitä eikä merkitse kastelua. Hallaherkille aktiivisille kasveille näytetään arvioitu hallariski. Säätaustailmoitukset ovat opt-in ja lähettävät valitun kunnan likimääräiset koordinaatit Workerille. Worker hakee Open-Meteon ennusteen muistutusajalla, ei jatkuvaa reaaliaikaista hallavalvontaa. Ilman säätä käytetään perusväliä. Sisäkasvien laskenta ennallaan. Uudet puutarhakentät sisältyvät pilvivarmuuskopioon. Lähteet: Martat (kylvä ja hoida, taimikasvatus), Open-Meteo.
