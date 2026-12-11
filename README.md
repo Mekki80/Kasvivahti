@@ -1,4 +1,4 @@
-# Kasvivahti 0.8
+# Kasvivahti 0.9
 
 Asennettava suomenkielinen PWA. Käyttää selaimen paikallista tallennustilaa. Ei palvelimelle tallennettavaa hoitohistoriaa, analytiikkaa tai tunnuksia. Vie varmuuskopio säännöllisesti. Sovellus toimii ensimmäisen verkkolatauksen jälkeen myös ilman verkkoa, mikäli selaimen välimuisti on käytettävissä.
 
@@ -24,3 +24,8 @@ Hoito-välilehti: lannoitus, ruukun ja mullan tarkistus, lehtien puhdistus sekä
 ## Olosuhteet (0.8)
 
 Valitse suomalainen paikkakunta. Open-Meteo tarjoaa ulkosään, päivän pituuden, auringonpaistetunnit, nousu- ja laskuajat sekä viiden päivän ennusteen. Paikkahaku perustuu GeoNamesiin. Huonelämpö, kosteus, ikkunan suunta ja kasvivalotunnit kirjataan itse ja säilytetään paikallisesti. Näistä muodostetaan neuvoja. Sää ei muuta kastelulaskuria; olemassa oleva ilmoituspalvelu toimii ennallaan. Sääennuste edellyttää verkkoyhteyttä, viimeisin saman päivän ennuste voidaan näyttää välimuistista. Päivän pituus voidaan arvioida myös offline-tilassa.
+
+
+## Oppiva kasteluarvio (0.9)
+
+Kasvi oppii saman vuodenajan vähintään kolmesta päättyneestä kastelujaksosta, joissa on kirjattu riittävän kuiva multa. Myöhäinen kastelu tai kuiva havainto ei yksin pidennä väliä. Pidentämiseen vaaditaan myöhäinen kostea/märkä havainto. Viimeiset enintään kahdeksan jaksoa kahden vuoden sisältä, mediaani ja perusarvion tasapainotus; vaihteluväli enintään noin −33/+25 %. Oppiminen nollautuu, kun olennaiset kasvupaikka-asetukset tai käsin muokattu kastelupäivä muuttuvat, tai todellinen mullan-/ruukunvaihto kirjataan. Nollaus ja käytöstäpoisto kasvikohtaisesti. Viimeisin todellinen kastelu on edelleen laskennan alku. Raakahistoria jää paikalliseksi, palvelimelle synkronoidaan vain opitut kausikohtaiset välit. Uusi Worker tarvitaan opittujen taustamuistutusten käyttöön.

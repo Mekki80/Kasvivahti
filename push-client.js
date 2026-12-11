@@ -17,7 +17,7 @@ async function request(c,path,method='GET',body) {
  return r.json();
 }
 function snapshot() {
- return db.plants.map(p=>({id:p.id,name:p.name,last:p.last||'',lastTime:p.lastTime||'',interval:p.interval,light:p.light,radiator:p.radiator,pot:p.pot,careTasks:p.careTasks||{}}));
+ return db.plants.map(p=>({id:p.id,name:p.name,last:p.last||'',lastTime:p.lastTime||'',interval:p.interval,light:p.light,radiator:p.radiator,pot:p.pot,careTasks:p.careTasks||{},learned:globalThis.KVLearning?learningInfo(p).learned:{}}));
 }
 async function registration(){ if(!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window))throw Error('Tämä selain ei tue taustailmoituksia. Avaa sovellus Chromessa.');return navigator.serviceWorker.register('./sw.js').then(()=>navigator.serviceWorker.ready); }
 function bytes(s){return Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/').padEnd(Math.ceil(s.length/4)*4,'=')),x=>x.charCodeAt(0));}

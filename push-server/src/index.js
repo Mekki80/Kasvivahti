@@ -13,7 +13,8 @@ function safeSubscription(s){
 function clean(p){
  if(!p||typeof p.id!=='string'||p.id.length>120||typeof p.name!=='string'||!p.name.trim()||p.name.length>80||!Number.isInteger(p.interval)||p.interval<1||p.interval>60)return null;
  if(p.last&&(!/^\d{4}-\d{2}-\d{2}$/.test(p.last)||!Number.isFinite(Date.parse(p.last+'T00:00:00Z'))||p.last>helsinki().date||new Date(p.last+'T00:00:00Z').toISOString().slice(0,10)!==p.last))return null;
- return {id:p.id,name:p.name,last:p.last||'',lastTime:/^\d{2}:\d{2}$/.test(p.lastTime||'')?p.lastTime:'',interval:p.interval,light:['lamp','low','bright','normal'].includes(p.light)?p.light:'normal',radiator:p.radiator==='yes'?'yes':'no',pot:['small','large'].includes(p.pot)?p.pot:'normal',careTasks:C.normalize(p.careTasks,helsinki().date)};
+ const normalized={id:p.id,name:p.name,last:p.last||'',lastTime:/^\d{2}:\d{2}$/.test(p.lastTime||'')?p.lastTime:'',interval:p.interval,light:['lamp','low','bright','normal'].includes(p.light)?p.light:'normal',radiator:p.radiator==='yes'?'yes':'no',pot:['small','large'].includes(p.pot)?p.pot:'normal',careTasks:C.normalize(p.careTasks,helsinki().date)};
+ normalized.learned=globalThis.KVLearning.cleanLearned(normalized,p.learned);return normalized;
 }
 export default {async fetch(req,env){
  if(req.method==='OPTIONS')return new Response(null,{status:204,headers:cors});
