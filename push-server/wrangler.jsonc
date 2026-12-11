@@ -21,5 +21,6 @@
       ]
     }
   ],
-  "workers_dev": true
+  "workers_dev": true,
+  "keep_vars": true
 }

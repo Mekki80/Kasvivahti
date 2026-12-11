@@ -1,4 +1,4 @@
-const CACHE = 'kasvivahti-v10';
+const CACHE = 'kasvivahti-v101';
 const ROOT = new URL('./', self.location.href);
 const FILES = ['./','./index.html','./push-client.js','./plant-library-data.js','./plant-library.js','./plant-care.js','./environment-rules.js','./environment.js','./plant-health.js','./plant-identify.js','./push-server/src/care-rules.js','./push-server/src/learning-rules.js','./manifest.webmanifest','./icon-192.png','./icon-512.png'].map(x=>new URL(x,ROOT).href);
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting())));

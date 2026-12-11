@@ -12,13 +12,15 @@ export async function identify(req,env,json,fetcher=fetch){
  try{while(true){const {done,value}=await reader.read();if(done)break;size+=value.byteLength;if(size>limit){await reader.cancel();return json({error:'Kuva on liian suuri.'},413);}chunks.push(value);}}catch{return json({error:'Kuvan luku epäonnistui.'},400);}
  const bytes=new Uint8Array(size);let offset=0;for(const c of chunks){bytes.set(c,offset);offset+=c.byteLength;}
  if(size<100||bytes[0]!==255||bytes[1]!==216||bytes[2]!==255)return json({error:'Virheellinen JPEG-kuva.'},400);
- const body=new FormData();body.append('images',new Blob([bytes],{type:'image/jpeg'}),'plant.jpg');body.append('organs','auto');
+ const body=new FormData();body.append('images',new Blob([bytes],{type:'image/jpeg'}),'plant.jpg');
  const url=new URL('https://my-api.plantnet.org/v2/identify/all');url.searchParams.set('api-key',env.PLANTNET_API_KEY);url.searchParams.set('lang','fi');
  const abort=new AbortController(),timer=setTimeout(()=>abort.abort(),25000);
- try{const response=await fetcher(url.toString(),{method:'POST',body,signal:abort.signal,redirect:'error'});
+ try{const response=await fetcher(url.toString(),{method:'POST',body,signal:abort.signal,redirect:'manual'});
+ if(response.status>=300&&response.status<400)return json({error:'Pl@ntNet palautti uudelleenohjauksen (HTTP '+response.status+'). Kuvaa tai avainta ei lähetetty uudelleen.'},502);
+ if(response.status===401||response.status===403)return json({error:'Pl@ntNet hylkäsi API-avaimen (HTTP '+response.status+'). Tarkista PLANTNET_API_KEY Cloudflaressa.'},502);
  if(response.status===404)return json({results:[]});
  if(response.status===429)return json({error:'Tunnistuspalvelun käyttöraja täynnä.'},429);
- if(!response.ok)return json({error:'Pl@ntNet ei pystynyt tunnistamaan kuvaa. Tarkista palvelimen avain.'},502);
+ if(!response.ok)return json({error:'Pl@ntNet ei pystynyt tunnistamaan kuvaa. HTTP '+response.status+'.'},502);
  return json({results:results(await response.json())});
- }catch{return json({error:'Tunnistuspalveluun ei saatu yhteyttä.'},502);}finally{clearTimeout(timer);}
+ }catch(e){const kind=e?.name==='AbortError'||abort.signal.aborted?'aikakatkaisu':e?.name==='SyntaxError'?'virheellinen vastaus':e?.name==='TypeError'?'yhteys- tai yhteensopivuusvirhe':'tuntematon virhe';return json({error:'Pl@ntNet-yhteys epäonnistui: '+kind+' (KV 1.0.1).'},502);}finally{clearTimeout(timer);}
 }

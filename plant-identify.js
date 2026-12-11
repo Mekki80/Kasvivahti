@@ -33,7 +33,7 @@ q('idRun').onclick=async()=>{
  try{
  const c=connection(),r=await fetch(c.url+'/identify',{method:'POST',headers:{Authorization:'Bearer '+c.key,'Content-Type':'image/jpeg'},body:photo,signal:abort.signal});
  if(r.status===401)throw Error('Tarkista ilmoituspalvelun avain Asetuksissa.');
- if(r.status===404||r.status===413&&photo.size>100000)throw Error('Tarkista, että Cloudflare Worker on päivitetty versioon 1.0.');
+ if(r.status===404)throw Error('Tarkista, että Cloudflare Worker on päivitetty versioon 1.0.');
  const data=await r.json();if(!r.ok)throw Error(data.error||'Tunnistus epäonnistui.');
  if(id!==seq)return;const rows=Array.isArray(data.results)?data.results:[];q('idResults').replaceChildren();
  if(!rows.length){status('Ei riittävän hyvää lajiosumaa. Kokeile kuvaa lehdestä tai kukasta.');return;}
