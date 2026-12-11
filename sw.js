@@ -1,6 +1,6 @@
-const CACHE = 'kasvivahti-v05';
+const CACHE = 'kasvivahti-v06';
 const ROOT = new URL('./', self.location.href);
-const FILES = ['./','./index.html','./push-client.js','./manifest.webmanifest','./icon-192.png','./icon-512.png'].map(x=>new URL(x,ROOT).href);
+const FILES = ['./','./index.html','./push-client.js','./plant-library-data.js','./plant-library.js','./manifest.webmanifest','./icon-192.png','./icon-512.png'].map(x=>new URL(x,ROOT).href);
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting())));
 self.addEventListener('activate', e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('kasvivahti-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch', e=>{
