@@ -7,7 +7,7 @@ const day=v=>v===''||typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&Number.
 const time=v=>v===''||typeof v==='string'&&/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(v);
 const optional=(v,check)=>v===undefined||check(v);
 const types=['zz','peace','monstera','dracaena','pothos','custom'];
-const plantKeys=['id','name','species','type','interval','care','light','radiator','pot','notes','last','lastTime','checked','checkedTime','moisture','libraryId','careTasks','learnEnabled','learnSince'];
+const plantKeys=['id','name','species','type','interval','care','light','radiator','pot','notes','last','lastTime','checked','checkedTime','moisture','libraryId','careTasks','learnEnabled','learnSince','garden','gardenProfile'];
 const logKeys=['id','plant','name','action','note','date','time'];
 function select(o,keys){return Object.fromEntries(keys.filter(k=>Object.prototype.hasOwnProperty.call(o,k)).map(k=>[k,o[k]]));}
 function validate(d){
@@ -24,7 +24,7 @@ function snapshot(d){
  if(!validate(d))throw Error('Kasvitietojen rakenne ei kelpaa pilvitallennukseen. Vie JSON-varmuuskopio.');
  const out={version:1,plants:d.plants.map(p=>select(p,plantKeys)),logs:d.logs.map(l=>select(l,logKeys))};
  if(obj(d.environment)){
- const e=d.environment,l=e.location,r=e.room;out.environment={};
+ const e=d.environment,l=e.location,r=e.room;out.environment={gardenPushWeather:e.gardenPushWeather===true};
  if(l===null)out.environment.location=null;
  else if(obj(l)&&str(l.name,100)&&Number.isFinite(l.lat)&&Number.isFinite(l.lon)&&l.lat>=59&&l.lat<=71&&l.lon>=19&&l.lon<=32)out.environment.location=select(l,['name','area','lat','lon']);
  if(obj(r))out.environment.room=select(r,['temp','humidity','window','lamp','updated']);
