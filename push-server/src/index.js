@@ -1,6 +1,8 @@
 import {DurableObject} from 'cloudflare:workers';
 import webpush from 'web-push';
 import {helsinki,due} from './schedule.js';
+import './care-rules.js';
+const C=globalThis.KVCare;
 const ORIGIN='https://mekki80.github.io';
 const cors={'Access-Control-Allow-Origin':ORIGIN,'Access-Control-Allow-Methods':'GET, POST, OPTIONS','Access-Control-Allow-Headers':'Authorization, Content-Type','Cache-Control':'no-store','Vary':'Origin'};
 const json=(x,status=200)=>new Response(JSON.stringify(x),{status,headers:{...cors,'Content-Type':'application/json'}});
@@ -11,7 +13,7 @@ function safeSubscription(s){
 function clean(p){
  if(!p||typeof p.id!=='string'||p.id.length>120||typeof p.name!=='string'||!p.name.trim()||p.name.length>80||!Number.isInteger(p.interval)||p.interval<1||p.interval>60)return null;
  if(p.last&&(!/^\d{4}-\d{2}-\d{2}$/.test(p.last)||!Number.isFinite(Date.parse(p.last+'T00:00:00Z'))||p.last>helsinki().date||new Date(p.last+'T00:00:00Z').toISOString().slice(0,10)!==p.last))return null;
- return {id:p.id,name:p.name,last:p.last||'',lastTime:/^\d{2}:\d{2}$/.test(p.lastTime||'')?p.lastTime:'',interval:p.interval,light:['lamp','low','bright','normal'].includes(p.light)?p.light:'normal',radiator:p.radiator==='yes'?'yes':'no',pot:['small','large'].includes(p.pot)?p.pot:'normal'};
+ return {id:p.id,name:p.name,last:p.last||'',lastTime:/^\d{2}:\d{2}$/.test(p.lastTime||'')?p.lastTime:'',interval:p.interval,light:['lamp','low','bright','normal'].includes(p.light)?p.light:'normal',radiator:p.radiator==='yes'?'yes':'no',pot:['small','large'].includes(p.pot)?p.pot:'normal',careTasks:C.normalize(p.careTasks,helsinki().date)};
 }
 export default {async fetch(req,env){
  if(req.method==='OPTIONS')return new Response(null,{status:204,headers:cors});
@@ -58,9 +60,11 @@ export class Reminders extends DurableObject{
   await this.store.setAlarm(Math.floor(Date.now()/3600000)*3600000+3600000);
   const t=helsinki();
   if(t.hour<state.hour||state.lastSent===t.date)return;
-  const plants=due(state.plants);if(!plants.length)return;
-  const names=plants.slice(0,5).map(p=>p.name).join(', ')+(plants.length>5?' ja muita':'');
-  if(await this.send(state,{title:'Kasvivahti – '+plants.length+' kasvia tarkistettavana',body:names+'. Tarkista multa ennen kastelua.',tag:'kasvivahti-reminder'})){
+  const plants=due(state.plants),other=C.due(state.plants,t.date);if(!plants.length&&!other.length)return;
+  const parts=[];
+  if(plants.length)parts.push('Tarkista multa: '+plants.slice(0,4).map(p=>p.name).join(', ')+(plants.length>4?' ja muita':'')+'.');
+  if(other.length)parts.push('Muu hoito: '+other.slice(0,4).map(x=>x.plant+' – '+x.label).join('; ')+(other.length>4?' ja muita':'')+'.');
+  if(await this.send(state,{title:'Kasvivahti – '+(plants.length+other.length)+' hoitotarvetta',body:parts.join(' '),tag:'kasvivahti-reminder'})){
    const current=await this.store.get('state');if(current)await this.store.put('state',{...current,lastSent:t.date});
   }
  }

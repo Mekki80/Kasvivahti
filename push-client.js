@@ -17,7 +17,7 @@ async function request(c,path,method='GET',body) {
  return r.json();
 }
 function snapshot() {
- return db.plants.map(p=>({id:p.id,name:p.name,last:p.last||'',lastTime:p.lastTime||'',interval:p.interval,light:p.light,radiator:p.radiator,pot:p.pot}));
+ return db.plants.map(p=>({id:p.id,name:p.name,last:p.last||'',lastTime:p.lastTime||'',interval:p.interval,light:p.light,radiator:p.radiator,pot:p.pot,careTasks:p.careTasks||{}}));
 }
 async function registration(){ if(!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window))throw Error('Tämä selain ei tue taustailmoituksia. Avaa sovellus Chromessa.');return navigator.serviceWorker.register('./sw.js').then(()=>navigator.serviceWorker.ready); }
 function bytes(s){return Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/').padEnd(Math.ceil(s.length/4)*4,'=')),x=>x.charCodeAt(0));}
@@ -30,7 +30,7 @@ async function sync(force=false) {
   while(pending && cfg?.enabled){
    pending=false;const c=cfg;const plants=snapshot(), fingerprint=JSON.stringify([c.hour,plants]);
    if(!force && c.synced===fingerprint)continue;
-   status('Synkronoidaan kastelumuistutuksia…');
+   status('Synkronoidaan hoitomuistutuksia…');
    const reg=await registration(),sub=await reg.pushManager.getSubscription();
    if(!sub)throw Error('Ilmoitustilaus puuttuu. Yhdistä uudelleen.');
    await request(c,'/sync','POST',{subscription:sub.toJSON(),hour:c.hour,plants});

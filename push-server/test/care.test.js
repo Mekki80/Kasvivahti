@@ -1,0 +1,13 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import '../src/care-rules.js';
+const C=globalThis.KVCare;
+const v={enabled:true,last:'2026-03-01',days:14,winter:false};
+test('Lannoitus viimeisestä hoidosta',()=>assert.equal(C.next('feed',v,'2026-03-05'),'2026-03-15'));
+test('Talvitauko',()=>assert.equal(C.next('feed',v,'2026-12-11'),'2027-03-01'));
+test('Kasvavalle kasville sallittu talvilannoitus',()=>assert.equal(C.next('feed',{...v,winter:true},'2026-12-11'),'2026-03-15'));
+test('Ruukun tarkistus siirtyy kevääseen',()=>assert.equal(C.next('repot',{enabled:true,last:'2025-11-01',days:365},'2026-12-11'),'2027-03-01'));
+test('Ei muistutusta ilman kirjausta',()=>assert.equal(C.next('feed',{enabled:true,last:'',days:14},'2026-03-01'),null));
+test('Pois käytöstä',()=>assert.equal(C.next('feed',{...v,enabled:false},'2026-03-20'),null));
+test('Tarkistus ympäri vuoden ja erillään kastelusta',()=>assert.equal(C.due([{name:'Kasvi',last:'2026-12-10',careTasks:{pest:{enabled:true,last:'2026-11-01',days:14}}}],'2026-12-11').length,1));
+test('Virheelliset päivät eivät laukaise muistutusta',()=>assert.equal(C.normalize({feed:{...v,last:'2026-02-31'}},'2026-03-01').feed.last,''));
