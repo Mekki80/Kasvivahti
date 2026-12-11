@@ -1,6 +1,7 @@
 import {DurableObject} from 'cloudflare:workers';
 import webpush from 'web-push';
 import {identify} from './identify.js';
+import {backup} from './backup.js';
 import {helsinki,due} from './schedule.js';
 import './care-rules.js';
 const C=globalThis.KVCare;
@@ -23,7 +24,7 @@ export default {async fetch(req,env){
  if(!env.SETUP_KEY||env.SETUP_KEY.length<24)return json({error:'SETUP_KEY missing'},503);
  if(req.headers.get('Authorization')!=='Bearer '+env.SETUP_KEY)return json({error:'Unauthorized'},401);
  if(new URL(req.url).pathname==='/identify')return identify(req,env,json);
- if(req.method==='POST'&&Number(req.headers.get('Content-Length')||0)>100000)return json({error:'Too large'},413);
+ if(req.method==='POST'&&!['/backup','/backup/delete'].includes(new URL(req.url).pathname)&&Number(req.headers.get('Content-Length')||0)>100000)return json({error:'Too large'},413);
  try{return await env.REMINDERS.get(env.REMINDERS.idFromName('owner')).fetch(req);}catch{return json({error:'Service error'},500);}
 }};
 export class Reminders extends DurableObject{
@@ -36,6 +37,7 @@ export class Reminders extends DurableObject{
  }
  async fetch(req){
   const path=new URL(req.url).pathname;
+  if(['/backup','/backup/meta','/backup/previous','/backup/delete'].includes(path))return backup(req,this.store,json);
   if(req.method==='GET'&&path==='/key')return json({publicKey:(await this.key()).publicKey});
   if(req.method!=='POST')return json({error:'Not found'},404);
   if(path==='/disable'){await this.store.delete('state');await this.store.deleteAlarm();return json({ok:true});}
