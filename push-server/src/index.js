@@ -16,7 +16,7 @@ function clean(p){
  if(!p||typeof p.id!=='string'||p.id.length>120||typeof p.name!=='string'||!p.name.trim()||p.name.length>80||!Number.isInteger(p.interval)||p.interval<1||p.interval>60)return null;
  if(p.last&&(!/^\d{4}-\d{2}-\d{2}$/.test(p.last)||!Number.isFinite(Date.parse(p.last+'T00:00:00Z'))||p.last>helsinki().date||new Date(p.last+'T00:00:00Z').toISOString().slice(0,10)!==p.last))return null;
  const normalized={id:p.id,name:p.name,last:p.last||'',lastTime:/^\d{2}:\d{2}$/.test(p.lastTime||'')?p.lastTime:'',interval:p.interval,light:['lamp','low','bright','normal'].includes(p.light)?p.light:'normal',radiator:p.radiator==='yes'?'yes':'no',pot:['small','large'].includes(p.pot)?p.pot:'normal',careTasks:C.normalize(p.careTasks,helsinki().date)};
- normalized.learned=globalThis.KVLearning.cleanLearned(normalized,p.learned);return normalized;
+ normalized.learned=globalThis.KVLearning.cleanLearned(normalized,p.learned);normalized.garden=globalThis.KVGarden.clean(p.garden);return normalized;
 }
 export default {async fetch(req,env){
  if(req.method==='OPTIONS')return new Response(null,{status:204,headers:cors});
@@ -47,7 +47,7 @@ export class Reminders extends DurableObject{
    if(!safeSubscription(data.subscription)||!Array.isArray(data.plants)||data.plants.length>200||!Number.isInteger(data.hour)||data.hour<0||data.hour>23)return json({error:'Invalid schedule'},400);
    const plants=data.plants.map(clean);if(plants.some(p=>!p))return json({error:'Invalid plant'},400);
    const old=await this.store.get('state');
-   await this.store.put('state',{subscription:data.subscription,hour:data.hour,plants,lastSent:old?.lastSent||''});
+   await this.store.put('state',{subscription:data.subscription,hour:data.hour,plants,gardenLocation:globalThis.KVGarden.location(data.gardenLocation),lastSent:old?.lastSent||''});
    if(await this.store.getAlarm()===null)await this.store.setAlarm(Math.floor(Date.now()/3600000)*3600000+3600000);
    return json({ok:true});
   }
@@ -65,11 +65,13 @@ export class Reminders extends DurableObject{
   await this.store.setAlarm(Math.floor(Date.now()/3600000)*3600000+3600000);
   const t=helsinki();
   if(t.hour<state.hour||state.lastSent===t.date)return;
-  const plants=due(state.plants),other=C.due(state.plants,t.date);if(!plants.length&&!other.length)return;
+  const G=globalThis.KVGarden,active=state.plants.some(p=>G.clean(p.garden)?.active),weather=active&&state.gardenLocation?await G.fetchWeather(state.gardenLocation,t.date):null;
+  const plants=due(state.plants,new Date(),weather),other=C.due(state.plants.filter(p=>!G.clean(p.garden)||p.garden.active),t.date),frost=state.plants.filter(p=>G.frost(p,weather,t.date));if(!plants.length&&!other.length&&!frost.length)return;
   const parts=[];
   if(plants.length)parts.push('Tarkista multa: '+plants.slice(0,4).map(p=>p.name).join(', ')+(plants.length>4?' ja muita':'')+'.');
   if(other.length)parts.push('Muu hoito: '+other.slice(0,4).map(x=>x.plant+' – '+x.label).join('; ')+(other.length>4?' ja muita':'')+'.');
-  if(await this.send(state,{title:'Kasvivahti – '+(plants.length+other.length)+' hoitotarvetta',body:parts.join(' '),tag:'kasvivahti-reminder'})){
+  if(frost.length)parts.push('Hallariski: suojaa '+frost.slice(0,4).map(p=>p.name).join(', ')+(frost.length>4?' ja muut herkät kasvit':'')+'.');
+  if(await this.send(state,{title:'Kasvivahti – '+(plants.length+other.length+frost.length)+' hoitotarvetta',body:parts.join(' '),tag:'kasvivahti-reminder'})){
    const current=await this.store.get('state');if(current)await this.store.put('state',{...current,lastSent:t.date});
   }
  }
