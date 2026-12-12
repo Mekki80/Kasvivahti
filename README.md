@@ -49,3 +49,7 @@ Puutarha-välilehdessä 30 alustavaa hyöty- ja koristekasviprofiilia. Valitse u
 ## Etusivu ja käyttöliittymä (1.3)
 
 Etusivu näyttää erääntyneet hoidot ja omien kasvien pikakortit. Navigointi: etusivu, kasvit, kalenteri, tunnistus; muut toiminnot avautuvat lisävalikosta. Kalenteri näyttää seuraavan arvioidun hoitopäivän ja kirjattuja tapahtumia, ei automaattisia toistuvia kastelukäskyjä. Kastelun etenemispalkki kuvaa kulunutta tarkistusväliä eikä mitattua kosteutta. Omat kasvikuvat pienennetään paikallisesti ja tallennetaan erilliseen IndexedDB-tietokantaan; niitä ei lähetetä verkkoon, JSON-tiedostoon tai pilvikopioon. Hoito-, ilmoitus- ja varmuuskopiointipalvelimen koodiin ei muutoksia.
+
+
+## Kasvivahti 1.4
+Vaalea ja tumma kasviaiheinen käyttöliittymä, valittava teema, alavalikko, tervetulonäkymä, kompakti kasvilista, kasvin oma hoitosivu ja haettava hoito-opas. Ei muutoksia Worker-palvelimeen tai tallennusavaimeen.
