@@ -10,10 +10,11 @@ const allTasks=()=>R.tasks(db.plants,today(),next,careNext,p=>globalThis.KVGarde
 function goto(name,id){
  if(name==='plants'&&id)onlyDue=false;
  document.querySelector('[data-tab="'+name+'"]')?.click();
- q('moreNav').open=!['home','plants','calendarView','identify'].includes(name);
+ q('moreNav').open=false;
  if(id&&name==='plants'){
+  globalThis.KVBotanical?.openPlant(id);
   const card=[...document.querySelectorAll('[data-plant-card]')].find(x=>x.dataset.plantCard===id);
-  if(card){card.classList.add('kv-target');card.scrollIntoView({block:'start',behavior:'smooth'});setTimeout(()=>card.classList.remove('kv-target'),1800);return;}
+  if(card){card.classList.add('kv-target');window.scrollTo({top:0,behavior:'auto'});setTimeout(()=>card.classList.remove('kv-target'),1800);return;}
  }
  window.scrollTo({top:0,behavior:'auto'});
 }
@@ -21,16 +22,16 @@ function taskHTML(t){
  const route=t.kind==='care'?'care':t.kind==='frost'?'garden':'plants';
  return '<div class="kv-task"><div><strong>'+esc(t.name)+'</strong><small>'+esc(t.label)+(t.unknown?' · ei kastelua kirjattu':'')+'</small><small>'+esc(pretty(t.date))+'</small></div><button data-go="'+route+'" data-pid="'+esc(t.id)+'">'+(t.kind==='water'?'Avaa kasvi':'Avaa hoito')+'</button></div>';
 }
-const imageHTML=(id,small=false)=>photos.has(id)?'<img alt="Kasvin oma kuva" data-local-photo="'+esc(id)+'" '+(small?'loading="lazy"':'')+'>':'<div class="kv-no-photo" aria-hidden="true">♧</div>';
+const imageHTML=(id,small=false)=>photos.has(id)?'<img alt="Kasvin oma kuva" data-local-photo="'+esc(id)+'" '+(small?'loading="lazy"':'')+'>':(globalThis.KVBotanical?.art(id)||'<div class="kv-no-photo" aria-hidden="true">♧</div>');
 function fillImages(root){for(const img of root.querySelectorAll('[data-local-photo]')){const u=photos.get(img.dataset.localPhoto);if(u)img.src=u;}}
 function home(tasks){
  const now=today(),due=tasks.filter(t=>t.date<=now),wc=due.filter(t=>t.kind==='water').length,other=due.length-wc;
  q('homeDate').textContent=new Date().toLocaleDateString('fi-FI',{weekday:'long',day:'numeric',month:'long'});
- q('homeGreeting').textContent=due.length?'Viherhuoneesi kaipaa huomiota':'Viherhuoneesi on ajan tasalla';
- q('homeIntro').textContent=due.length?due.length+' hoitotarvetta tarkistettavana.':'Ei erääntyneitä tarkistuksia.';
- q('homeStats').innerHTML=[['Kasveja',db.plants.length],['Kosteustarkistus',wc],['Muu hoito / hallariski',other]].map(([l,v])=>'<div class="kv-stat"><strong>'+v+'</strong><small>'+esc(l)+'</small></div>').join('');
+ q('homeGreeting').textContent='Hei!';
+ q('homeIntro').textContent=due.length?'Kasvisi kaipaavat hieman huomiota.':'Kasveillasi ei ole erääntyneitä hoitoja.';
+ q('homeStats').innerHTML='<button class="home-due" data-go="calendarView"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3C9 8 5 12 5 15a7 7 0 0 0 14 0c0-3-4-7-7-12Z"/><path d="M8 15c0 2 1 3 3 4"/></svg><span><small>Seuraavaksi tarkistetaan</small><strong>'+ (wc?wc+' kasvia tänään':'Ei kastelutarpeen tarkistuksia')+'</strong><small>'+ (other?other+' muuta hoitotarvetta':db.plants.length+' kasvia kokoelmassa')+'</small></span><b aria-hidden="true">›</b></button>';
  q('homeTasks').innerHTML=due.length?due.slice(0,8).map(taskHTML).join('')+(due.length>8?'<p class="notice">Loput löydät kalenterista.</p>':''):'<p class="notice">Ei tällä hetkellä erääntyneitä tehtäviä. Seuraa kasvien todellista kosteutta.</p>';
- q('homePlants').innerHTML=[...db.plants].sort((a,b)=>Number(status(b).due)-Number(status(a).due)||a.name.localeCompare(b.name,'fi')).slice(0,6).map(p=>'<button class="kv-plant-mini" data-go="plants" data-pid="'+esc(p.id)+'">'+imageHTML(p.id,true)+'<strong>'+esc(p.name)+'</strong><small>'+esc(status(p).label)+'</small></button>').join('')||'<p class="notice">Lisää ensimmäinen kasvi.</p>';
+ const list=[...db.plants].sort((a,b)=>Number(status(b).due)-Number(status(a).due)||a.name.localeCompare(b.name,'fi'));const mini=p=>'<button class="kv-plant-mini" data-go="plants" data-pid="'+esc(p.id)+'">'+imageHTML(p.id,true)+'<span class="mini-copy"><strong>'+esc(p.name)+'</strong><small>'+esc(status(p).label)+'</small></span><span class="mini-arrow" aria-hidden="true">›</span></button>';q('homePlants').innerHTML=list.slice(0,6).map(mini).join('')||'<p class="notice">Lisää ensimmäinen kasvi.</p>';q('plantOverview').innerHTML=list.filter(p=>!onlyDue||status(p).due).map(mini).join('')||'<p class="notice">Ei kasveja tässä näkymässä.</p>';fillImages(q('plantOverview'));
  fillImages(q('homePlants'));
  q('homeSeason').innerHTML='<div class="season">'+q('season').innerHTML+'</div>';
 }
@@ -42,7 +43,7 @@ function meters(){
  }
  for(const slot of document.querySelectorAll('[data-photo-slot]')){
  const id=slot.dataset.photoSlot;
- slot.innerHTML=(photos.has(id)?imageHTML(id):'')+'<button data-photo-edit="'+esc(id)+'">'+(photos.has(id)?'Vaihda oma kuva':'Lisää oma kuva')+'</button>'+(!photos.has(id)?'<small class="kv-photo-note">Vain tällä laitteella</small>':'');
+ slot.innerHTML=imageHTML(id)+'<button data-photo-edit="'+esc(id)+'">'+(photos.has(id)?'Vaihda oma kuva':'Lisää oma kuva')+'</button>'+(!photos.has(id)?'<small class="kv-photo-note">Vain tällä laitteella</small>':'');
  fillImages(slot);
  }
 }
@@ -60,14 +61,14 @@ function calendar(tasks){
  const limit=addDays(now,Number(q('calRange').value)||30),list=tasks.filter(t=>t.date<=limit);
  let prev='';q('calAgenda').innerHTML=list.map(t=>{const key=t.date<now?'overdue':t.date,header=key!==prev?'<h3 class="kv-agenda-date">'+(key==='overdue'?'Erääntyneet':t.date===now?'Tänään':esc(pretty(t.date)))+'</h3>':'';prev=key;return header+taskHTML(t);}).join('')||'<p class="notice">Ei tulevia hoitotarpeita valitulla ajanjaksolla.</p>';
 }
-function update(){const tasks=allTasks();home(tasks);meters();calendar(tasks);}
+function update(){const tasks=allTasks();home(tasks);meters();calendar(tasks);globalThis.KVBotanical?.refresh();}
 globalThis.KVUI={render:update};
 document.addEventListener('click',e=>{
  const go=e.target.closest('button[data-go]');if(go){goto(go.dataset.go,go.dataset.pid);return;}
  const d=e.target.closest('button[data-cal-date]');if(d){selected=d.dataset.calDate;calendar(allTasks());return;}
  const photo=e.target.closest('button[data-photo-edit]');if(photo)openPhoto(photo.dataset.photoEdit);
 });
-document.querySelectorAll('.kv-nav button[data-tab]').forEach(b=>b.addEventListener('click',()=>{q('moreNav').open=!['home','plants','calendarView','identify'].includes(b.dataset.tab);window.scrollTo({top:0,behavior:'auto'});}));
+document.querySelectorAll('.kv-nav button[data-tab]').forEach(b=>b.addEventListener('click',()=>{q('moreNav').open=false;window.scrollTo({top:0,behavior:'auto'});}));
 q('calPrev').onclick=()=>{month.setMonth(month.getMonth()-1);selected=date(month);calendar(allTasks());};
 q('calNext').onclick=()=>{month.setMonth(month.getMonth()+1);selected=date(month);calendar(allTasks());};
 q('calToday').onclick=()=>{month=new Date();month.setDate(1);selected=today();calendar(allTasks());};
