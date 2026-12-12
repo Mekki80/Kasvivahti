@@ -32,3 +32,41 @@ body{background:var(--bg);color:var(--ink)}main{max-width:780px;padding:8px 18px
 .plant-note-text{white-space:pre-wrap;overflow-wrap:anywhere}
 @media(prefers-reduced-motion:no-preference){.detail-panel:not(.hide){animation:detail-appear .16s ease-out}@keyframes detail-appear{from{opacity:.55;transform:translateY(3px)}to{opacity:1;transform:translateY(0)}}}
 @media(max-width:360px){.detail-tabs button{font-size:11px}.detail-row{grid-template-columns:40px minmax(0,1fr);gap:9px}.detail-symbol{width:40px;height:40px}}
+
+/* 1.6 – a softer botanical visual language, independent of plant data. */
+:root,:root[data-theme=light]{--bg:#faf8f0;--surface:#fffdf8;--card:#fffdf8;--field:#fffdf8;--line:#e6e9dc;--soft:#e0efca;--kv-soft:#eaf2dc;--shadow:0 3px 12px #334c2910,0 1px 3px #334c2908;--hero-leaf:.26}
+:root[data-theme=dark]{--bg:#10271d;--surface:#1c3829;--card:#1c3829;--field:#152e22;--line:#38533e;--soft:#315334;--kv-soft:#284332;--shadow:0 3px 14px #0002;--hero-leaf:.55}
+@media(prefers-color-scheme:dark){:root:not([data-theme]){--bg:#10271d;--surface:#1c3829;--card:#1c3829;--field:#152e22;--line:#38533e;--soft:#315334;--kv-soft:#284332;--shadow:0 3px 14px #0002;--hero-leaf:.55}}
+/* Keep the decoration away from readable text. */
+.kv-hero{position:relative;isolation:isolate;overflow:hidden;padding:18px 0 14px}
+.hero-copy{position:relative;z-index:1;max-width:calc(100% - 58px)}
+.home-branch{position:absolute;top:-21px;right:-15px;width:132px;height:110px;opacity:var(--hero-leaf);z-index:-1;pointer-events:none}
+.home-branch svg,.welcome-corner svg{display:block;width:100%;height:100%}
+.home-bell{position:relative;z-index:1}
+.home-due{background:linear-gradient(112deg,var(--soft),var(--kv-soft));box-shadow:var(--shadow);border:1px solid var(--line);padding:17px 15px}
+.kv-plant-mini{border-radius:19px;min-height:84px;gap:12px}
+.kv-homeplants .kv-no-photo{background:transparent}
+.kv-homeplants .kv-no-photo svg{width:100%;height:100%}
+.kv-nav-main button[aria-pressed=true]{color:var(--ink)}
+.botanical-nav{box-shadow:0 -4px 22px #0000000a}
+.guide-article summary svg,.guide-topics svg,.detail-symbol svg{stroke-width:1.7}
+#cards .selected-plant .kv-card-photo .kv-no-photo{height:clamp(170px,49vw,245px)}
+#cards .selected-plant .kv-card-photo .kv-no-photo svg{max-width:100%}
+.welcome[open]{position:fixed;inset:0;margin:0;width:100%;height:100%;height:100dvh;max-width:none;max-height:none;border:0;border-radius:0;padding:0;background:var(--bg);color:var(--ink);overflow:auto;overscroll-behavior:contain}
+.welcome::backdrop{background:var(--bg)}
+.welcome-layout{position:relative;isolation:isolate;display:flex;flex-direction:column;min-height:100%;max-width:480px;margin:auto;padding:calc(28px + env(safe-area-inset-top,0px)) 25px calc(17px + env(safe-area-inset-bottom,0px));gap:15px;overflow:hidden}
+.welcome-brand{position:relative;font-size:23px;letter-spacing:-.7px;gap:7px;z-index:1}
+.welcome-brand svg{width:38px;height:38px}
+.welcome-copy{position:relative;z-index:1;margin-top:clamp(8px,4vh,30px)}
+.welcome-copy .welcome-kicker{font-size:10px;font-weight:700;letter-spacing:.13em;color:var(--green);margin:0 0 9px}
+.welcome-copy h2{font-size:clamp(30px,8.5vw,43px);line-height:1.08;letter-spacing:-1.5px;margin:0 0 14px}
+.welcome-copy>p:not(.welcome-kicker){font-size:15px;line-height:1.55;max-width:310px;color:var(--muted)}
+.welcome-corner{position:absolute;top:-18px;right:-39px;width:185px;height:148px;opacity:var(--hero-leaf);pointer-events:none;z-index:-1}
+#welcomeArt{flex:1 0 auto;min-height:170px;height:clamp(185px,36vh,340px);margin:0 -25px;display:grid;place-items:center;overflow:hidden}
+#welcomeArt svg{height:100%;width:100%;max-width:460px}
+.welcome-footer{display:grid;gap:3px;margin-top:auto;z-index:1}
+#welcomeStart{width:100%;min-height:54px;padding:14px 21px;box-shadow:var(--shadow);font-size:16px}
+#welcomeTheme{font-size:13px;justify-self:center;min-height:44px;padding:7px 12px}
+@media(max-height:650px){.welcome-layout{padding-top:18px;gap:9px}.welcome-copy{margin-top:4px}.welcome-copy h2{font-size:30px;margin-bottom:8px}#welcomeArt{height:180px;min-height:150px}.welcome-brand{font-size:20px}}
+@media(min-width:650px){.welcome-layout{padding-left:34px;padding-right:34px}.welcome-copy h2{font-size:43px}#welcomeArt{margin:0 -34px}}
+@media(prefers-reduced-motion:no-preference){.welcome[open] .welcome-copy{animation:kv-soft-in .32s ease-out}.welcome[open] #welcomeArt{animation:kv-soft-in .48s ease-out}.kv-plant-mini,.home-due,.round-add,.plant-quick button,.kv-nav-main button{transition:background-color .15s,transform .15s,box-shadow .15s}.kv-plant-mini:active,.home-due:active,.round-add:active,.plant-quick button:active{transform:scale(.985)}@keyframes kv-soft-in{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}}
