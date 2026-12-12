@@ -53,7 +53,11 @@ q('guideSearch').oninput=e=>{query=e.target.value.toLocaleLowerCase('fi').trim()
 function theme(t){if(!['auto','light','dark'].includes(t))t='auto';if(t==='auto')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=t;try{localStorage.setItem('kasvivahti-theme',t);}catch{}q('themeSelect').value=t;const dark=t==='dark'||t==='auto'&&matchMedia('(prefers-color-scheme:dark)').matches;document.querySelector('meta[name=theme-color]').content=dark?'#14221b':'#f8f8ef';}
 let pref='auto';try{pref=localStorage.getItem('kasvivahti-theme')||'auto';}catch{}theme(pref);q('themeSelect').onchange=e=>theme(e.target.value);
 matchMedia('(prefers-color-scheme:dark)').addEventListener?.('change',()=>theme(q('themeSelect').value));
-q('welcomeArt').innerHTML=globalThis.KVPlantArt?.draw('monstera')||botanical('monstera');q('showWelcome').onclick=()=>q('welcomeDialog').showModal();q('welcomeStart').onclick=()=>{try{localStorage.setItem('kasvivahti-welcome-v14','1');}catch{}q('welcomeDialog').close();document.querySelector('[data-tab="home"]').click();};
-try{if(!localStorage.getItem('kasvivahti-welcome-v14'))q('welcomeDialog').showModal();}catch{}
+q('welcomeArt').innerHTML=globalThis.KVPlantArt?.welcome()||botanical('monstera');
+q('welcomeCorner').innerHTML=globalThis.KVPlantArt?.branch()||'';
+q('homeBranch').innerHTML=globalThis.KVPlantArt?.branch()||'';
+q('welcomeTheme').onclick=()=>{const t=q('themeSelect').value,dark=t==='dark'||t==='auto'&&matchMedia('(prefers-color-scheme:dark)').matches;theme(dark?'light':'dark');};q('showWelcome').onclick=()=>q('welcomeDialog').showModal();q('welcomeStart').onclick=()=>{try{localStorage.setItem('kasvivahti-welcome-v16','1');}catch{}q('welcomeDialog').close();document.querySelector('[data-tab="home"]').click();};
+q('welcomeDialog').addEventListener('close',()=>{try{localStorage.setItem('kasvivahti-welcome-v16','1');}catch{}});
+try{if(!localStorage.getItem('kasvivahti-welcome-v16'))q('welcomeDialog').showModal();}catch{}
 guidesShow();globalThis.KVUI?.render();refresh();
 })();
