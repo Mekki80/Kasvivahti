@@ -57,3 +57,7 @@ Vaalea ja tumma kasviaiheinen käyttöliittymä, valittava teema, alavalikko, te
 
 ## Kasvivahti 1.5
 Kasvin oma sivu: Hoito, Aikataulu ja Muistiinpanot. Kastelu ja mullan tarkistus näkyvät kaikissa kolmessa näkymässä; aiempi kastelu löytyy Aikataulusta. Kuusi omaperäistä tyyliteltyä SVG-kasvikuvitusta; oma kuva säilyy ensisijaisena. Ei muutoksia laskentaan, tallennukseen tai palvelimeen.
+
+
+## Kasvivahti 1.6
+Koko näytön tervetulonäkymä, joka näkyy kerran päivityksen jälkeen ja avautuu uudelleen ulkoasuasetuksista. Paikallinen vektorikuvitus, koristelehdet, viimeistelty vaalea ja tumma teema sekä vähennettyä liikettä kunnioittavat animaatiot. Ei muutoksia kasvitietoihin, hoitolaskentaan tai Workeriin.
