@@ -53,3 +53,7 @@ Etusivu näyttää erääntyneet hoidot ja omien kasvien pikakortit. Navigointi:
 
 ## Kasvivahti 1.4
 Vaalea ja tumma kasviaiheinen käyttöliittymä, valittava teema, alavalikko, tervetulonäkymä, kompakti kasvilista, kasvin oma hoitosivu ja haettava hoito-opas. Ei muutoksia Worker-palvelimeen tai tallennusavaimeen.
+
+
+## Kasvivahti 1.5
+Kasvin oma sivu: Hoito, Aikataulu ja Muistiinpanot. Kastelu ja mullan tarkistus näkyvät kaikissa kolmessa näkymässä; aiempi kastelu löytyy Aikataulusta. Kuusi omaperäistä tyyliteltyä SVG-kasvikuvitusta; oma kuva säilyy ensisijaisena. Ei muutoksia laskentaan, tallennukseen tai palvelimeen.
